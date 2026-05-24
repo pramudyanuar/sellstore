@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>The Reseller Co.</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/static/css/style.css"
+    >
+
+</head>
+
+<body>
+
+<header>
+    <h1>The Reseller Co.</h1>
+    <p>Kualitas Premium, Harga Reseller</p>
+</header>
+
+<div class="container">
+
+    <div class="section-title">
+        Koleksi Terbaru
+    </div>
+
+    <div class="product-grid">
+
+        {% for product in products %}
+
+        <div class="card">
+
+            <img
+                src="{{ product.image }}"
+                alt="{{ product.name }}"
+                class="product-image"
+            >
+
+            <div class="product-content">
+
+                <div class="product-header">
+
+                    <div>
+
+                        <div class="product-name">
+                            {{ product.name }}
+                        </div>
+
+                        <div class="price-tag">
+                            Rp {{ "{:,}".format(product.price).replace(",", ".") }}
+                        </div>
+
+                        <div class="price-old">
+                            Rp {{ "{:,}".format(product.old_price).replace(",", ".") }}
+                        </div>
+
+                        <div
+                            class="stock-info"
+                            id="stock-{{ product.id }}"
+                        >
+                            Stok: {{ product.stock }} pcs
+                        </div>
+
+                    </div>
+
+                    <div class="badge-discount">
+                        DISKON
+                        {{
+                            (
+                                (
+                                    product.old_price - product.price
+                                )
+                                /
+                                product.old_price
+                                * 100
+                            ) | round | int
+                        }}%
+                    </div>
+
+                </div>
+
+                <div
+                    class="size-container"
+                    id="sizes-{{ product.id }}"
+                >
+
+                    {% for size in product.sizes.split(",") %}
+
+                    <div
+                        class="size-chip {% if loop.first %}active{% endif %}"
+                        onclick="selectSize(this, 'sizes-{{ product.id }}')"
+                    >
+                        {{ size }}
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <button
+                    class="btn-add"
+                    id="btn-{{ product.id }}"
+                    onclick="addToCart(
+                        '{{ product.name }}',
+                        {{ product.price }},
+                        {{ product.old_price }},
+                        'sizes-{{ product.id }}',
+                        {{ product.id }}
+                    )"
+
+                    {% if product.stock <= 0 %}
+                    disabled
+                    {% endif %}
+                >
+
+                    {% if product.stock <= 0 %}
+                    Stok Habis
+                    {% else %}
+                    + Keranjang
+                    {% endif %}
+
+                </button>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="section-title">
+        Data Pengiriman
+    </div>
+
+    <div class="form-card">
+
+        <div
+            id="miniCart"
+            style="margin-bottom: 20px;"
+        >
+            <p style="font-size: 13px; color: #94a3b8;">
+                Keranjang kosong
+            </p>
+        </div>
+
+        <div
+            id="summary"
+            style="margin-bottom: 14px;"
+        >
+
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <strong id="subtotalValue">
+                    Rp 0
+                </strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Diskon Promo</span>
+                <strong id="promoValue">
+                    Rp 0
+                </strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Total Akhir</span>
+                <strong id="finalValue">
+                    Rp 0
+                </strong>
+            </div>
+
+        </div>
+
+        <div class="input-group">
+
+            <label>Kode Promo</label>
+
+            <div class="promo-row">
+
+                <input
+                    type="text"
+                    id="promoCode"
+                    placeholder="Contoh: HEMAT10"
+                >
+
+                <button
+                    class="btn-apply"
+                    onclick="applyPromo()"
+                >
+                    Pakai
+                </button>
+
+            </div>
+
+            <div
+                class="promo-message"
+                id="promoMessage"
+            >
+                Masukkan kode promo untuk diskon tambahan.
+            </div>
+
+        </div>
+
+        <div class="input-group">
+
+            <label>Nama Penerima</label>
+
+            <input
+                type="text"
+                id="nama"
+                placeholder="Contoh: Budi Santoso"
+            >
+
+        </div>
+
+        <div class="input-group">
+
+            <label>Alamat Lengkap</label>
+
+            <textarea
+                id="alamat"
+                rows="3"
+            ></textarea>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="bottom-nav">
+
+    <div>
+
+        <div class="total-label">
+            Total Pembayaran
+        </div>
+
+        <div
+            class="total-amount"
+            id="displayTotal"
+        >
+            Rp 0
+        </div>
+
+    </div>
+
+    <button
+        class="btn-pay"
+        onclick="showQRIS()"
+    >
+        Checkout WA
+    </button>
+
+</div>
+
+<script src="/static/js/app.js"></script>
+
+</body>
+
+</html>
